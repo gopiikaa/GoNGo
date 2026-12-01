@@ -1,0 +1,589 @@
+
+/* =========================================
+   1. GENERAL PAGE STYLING
+========================================= */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    margin: 0;
+    padding: 0;
+    background-color: #f3f8f7;
+    color: #34423f;
+    line-height: 1.6;
+}
+
+h1, h2, h3, h4, h5, p {
+    margin-top: 0;
+}
+
+
+/* =========================================
+   2. HEADER
+========================================= */
+
+.site-header,
+header {
+    background-color: #126b59;
+    color: white;
+    padding: 25px 20px 20px;
+    text-align: center;
+}
+
+header h1 {
+    font-size: 36px;
+    letter-spacing: 1px;
+    margin-bottom: 5px;
+    color: white;
+}
+
+header h2 {
+    font-size: 30px;
+    margin-bottom: 8px;
+    color: white;
+}
+
+header p {
+    font-size: 16px;
+    margin-bottom: 20px;
+    color: #e1f2ed;
+}
+
+
+/* =========================================
+   3. NAVIGATION BAR
+========================================= */
+
+nav {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    padding: 9px 16px;
+    border-radius: 6px;
+    font-size: 15px;
+    transition: 0.3s;
+}
+
+nav a:hover,
+nav a.active {
+    background-color: #0b5144;
+    color: white;
+}
+
+.welcome-user {
+    color: white;
+    font-weight: bold;
+    margin: 0 8px;
+}
+
+.logout-form {
+    display: inline;
+    margin: 0;
+}
+
+.logout-button {
+    background-color: white;
+    color: #126b59;
+    border: 1px solid white;
+    padding: 9px 18px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.logout-button:hover {
+    background-color: #dff1eb;
+}
+
+
+/* =========================================
+   4. MAIN CONTENT
+========================================= */
+
+main {
+    width: 90%;
+    max-width: 1150px;
+    margin: 35px auto;
+}
+
+.page-container {
+    width: 90%;
+    max-width: 1150px;
+    margin: 35px auto;
+}
+
+
+/* =========================================
+   5. INTRODUCTION SECTION
+========================================= */
+
+.intro-section {
+    background-color: #e2f2ed;
+    padding: 35px;
+    border-radius: 12px;
+    margin-bottom: 28px;
+    border-left: 5px solid #16856b;
+}
+
+.intro-section h2 {
+    color: #126b59;
+    font-size: 28px;
+    margin-bottom: 12px;
+}
+
+.intro-section p {
+    font-size: 16px;
+    margin-bottom: 0;
+    max-width: 850px;
+}
+
+
+/* =========================================
+   6. CONTENT CARDS
+========================================= */
+
+section,
+.content-card {
+    background-color: white;
+    padding: 28px;
+    margin-bottom: 28px;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(28, 70, 60, 0.07);
+}
+
+section h2,
+.content-card h2 {
+    color: #126b59;
+    font-size: 23px;
+    margin-bottom: 18px;
+}
+
+section h3 {
+    color: #34423f;
+}
+
+section p {
+    font-size: 15px;
+    line-height: 1.8;
+}
+
+
+/* =========================================
+   7. HOMEPAGE DESTINATION CONTENT
+========================================= */
+
+main section img {
+    max-width: 100%;
+    width: 300px;
+    height: 200px;
+    object-fit: cover;
+    border-radius: 9px;
+    margin: 12px 0;
+}
+
+ol {
+    padding-left: 25px;
+}
+
+ol li {
+    margin-bottom: 10px;
+}
+
+ul {
+    padding-left: 25px;
+}
+
+ul li {
+    margin-bottom: 5px;
+}
+
+
+/* =========================================
+   8. DESTINATION CARDS
+========================================= */
+
+.destination-list {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+    margin-top: 20px;
+}
+
+.destination-item {
+    background-color: #f3f8f6;
+    padding: 20px;
+    border-radius: 9px;
+    border: 1px solid #dcebe5;
+    border-left: 4px solid #16856b;
+    transition: 0.3s;
+}
+
+.destination-item:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 14px rgba(28, 70, 60, 0.10);
+}
+
+.destination-item h3 {
+    color: #126b59;
+    margin-bottom: 8px;
+    font-size: 18px;
+}
+
+.destination-item p {
+    margin-bottom: 0;
+    color: #596963;
+}
+
+.more-destinations {
+    margin-top: 22px;
+    color: #126b59;
+    font-weight: bold;
+}
+
+
+/* =========================================
+   9. DESTINATION COMPARISON TABLE
+========================================= */
+
+.table-container {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.destination-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 18px;
+    text-align: left;
+}
+
+.destination-table th {
+    background-color: #126b59;
+    color: white;
+    padding: 14px;
+}
+
+.destination-table td {
+    padding: 13px 14px;
+    border-bottom: 1px solid #e2eae6;
+}
+
+.destination-table tr:nth-child(even) {
+    background-color: #f3f8f6;
+}
+
+.destination-table tr:hover {
+    background-color: #e4f2ec;
+}
+
+
+/* =========================================
+   10. PLANNING SECTION
+========================================= */
+
+.planning-section {
+    text-align: center;
+    background-color: #e2f2ed;
+    padding: 35px;
+    border-radius: 12px;
+}
+
+.planning-section h2 {
+    color: #126b59;
+}
+
+.planning-section p {
+    margin-bottom: 22px;
+}
+
+
+/* =========================================
+   11. BUTTONS
+========================================= */
+
+.primary-button,
+.secondary-button {
+    display: inline-block;
+    padding: 12px 22px;
+    border-radius: 6px;
+    font-size: 15px;
+    font-weight: bold;
+    text-decoration: none;
+    cursor: pointer;
+    border: none;
+    transition: 0.3s;
+}
+
+.primary-button {
+    background-color: #16856b;
+    color: white;
+}
+
+.primary-button:hover {
+    background-color: #106b56;
+}
+
+.secondary-button {
+    background-color: #e8efec;
+    color: #34423f;
+}
+
+.secondary-button:hover {
+    background-color: #d5e3dd;
+}
+
+
+/* =========================================
+   12. TRIP PLANNING FORM
+========================================= */
+
+.trip-form-card {
+    max-width: 950px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.form-description {
+    color: #6b7973;
+    margin-bottom: 25px;
+}
+
+.form-section {
+    border: 1px solid #dce8e2;
+    border-radius: 9px;
+    padding: 22px;
+    margin-bottom: 25px;
+}
+
+.form-section legend {
+    color: #126b59;
+    font-size: 18px;
+    font-weight: bold;
+    padding: 0 10px;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    font-weight: bold;
+    color: #34423f;
+    margin-bottom: 8px;
+    font-size: 14px;
+}
+
+
+/* Text, email, number, date and select fields */
+
+.form-group input:not([type="radio"]):not([type="checkbox"]),
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccd9d3;
+    border-radius: 6px;
+    font-family: Arial, sans-serif;
+    font-size: 14px;
+    background-color: white;
+    color: #34423f;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    outline: none;
+    border-color: #16856b;
+    box-shadow: 0 0 0 3px rgba(22, 133, 107, 0.10);
+}
+
+.form-group textarea {
+    resize: vertical;
+    min-height: 100px;
+}
+
+
+/* =========================================
+   13. RADIO BUTTONS AND CHECKBOXES
+========================================= */
+
+.choice-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    margin-top: 10px;
+}
+
+.choice-group label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-weight: normal;
+    cursor: pointer;
+}
+
+.choice-group input {
+    accent-color: #16856b;
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+}
+
+
+/* =========================================
+   14. FORM BUTTONS
+========================================= */
+
+.form-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.form-buttons input {
+    font-family: Arial, sans-serif;
+}
+
+
+/* =========================================
+   15. RESULT SECTION
+========================================= */
+
+#result {
+    margin-top: 25px;
+    padding: 15px;
+    border-radius: 8px;
+}
+
+
+/* =========================================
+   16. FOOTER
+========================================= */
+
+.site-footer,
+footer {
+    background-color: #126b59;
+    color: white;
+    text-align: center;
+    padding: 25px 20px;
+    margin-top: 40px;
+}
+
+footer p {
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+footer a {
+    color: #d5f4e9;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+footer a:hover {
+    text-decoration: underline;
+}
+
+footer aside h5 {
+    font-size: 14px;
+    font-weight: normal;
+}
+
+#contact {
+    margin-top: 20px;
+}
+
+.copyright {
+    margin-top: 18px;
+    font-size: 13px;
+    color: #d5e9e1;
+}
+
+
+/* =========================================
+   17. RESPONSIVE DESIGN
+========================================= */
+
+@media screen and (max-width: 700px) {
+
+    header h1 {
+        font-size: 30px;
+    }
+
+    header h2 {
+        font-size: 25px;
+    }
+
+    nav {
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    nav a {
+        display: inline-block;
+    }
+
+    .welcome-user {
+        margin: 8px 0;
+    }
+
+    main,
+    .page-container {
+        width: 94%;
+        margin: 20px auto;
+    }
+
+    section,
+    .content-card {
+        padding: 20px;
+    }
+
+    .destination-list {
+        grid-template-columns: 1fr;
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .intro-section {
+        padding: 24px;
+    }
+
+    .form-section {
+        padding: 16px;
+    }
+
+    .choice-group {
+        gap: 12px;
+    }
+
+    .form-buttons {
+        flex-direction: column;
+    }
+
+    .form-buttons input {
+        width: 100%;
+    }
+}

@@ -1,0 +1,283 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Profile - GoNGo</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #eef5f3;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .profile-container {
+            width: 650px;
+            max-width: 90%;
+            margin: 30px auto;
+            padding: 30px;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            box-sizing: border-box;
+        }
+
+        h2 {
+            text-align: center;
+            color: #176b5b;
+            margin-bottom: 25px;
+        }
+
+        .username {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .profile-picture {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            object-fit: cover;
+            display: block;
+            margin: 20px auto;
+            border: 3px solid #176b5b;
+        }
+
+        .no-picture {
+            text-align: center;
+            color: #666;
+            margin: 25px 0;
+        }
+
+        form {
+            margin-top: 25px;
+            text-align: center;
+        }
+
+        form p {
+            text-align: left;
+            margin-bottom: 18px;
+        }
+
+        form label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        input[type="file"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+            background-color: #fafafa;
+        }
+
+        button {
+            background-color: #176b5b;
+            color: white;
+            padding: 11px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background-color: #105044;
+        }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 25px;
+            color: #176b5b;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
+        .trips-section {
+            margin-top: 40px;
+            border-top: 1px solid #ddd;
+            padding-top: 25px;
+        }
+
+        .trip-card {
+            background-color: #f5f9f7;
+            border: 1px solid #d5e5df;
+            border-radius: 8px;
+            padding: 18px;
+            margin-bottom: 18px;
+        }
+
+        .trip-card h3 {
+            color: #176b5b;
+            margin-top: 0;
+        }
+
+        .trip-card p {
+            color: #333;
+            margin: 10px 0;
+        }
+
+        .trip-actions {
+            margin-top: 15px;
+        }
+
+        .trip-actions form {
+            margin-top: 10px;
+            text-align: left;
+        }
+
+        .trip-actions a {
+            display: inline-block;
+            color: #176b5b;
+            font-weight: bold;
+            text-decoration: none;
+            margin-top: 12px;
+        }
+
+        .trip-actions a:hover {
+            text-decoration: underline;
+        }
+
+        .empty-trips {
+            text-align: center;
+            color: #666;
+            padding: 20px;
+        }
+
+        .status {
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="profile-container">
+
+        <h2>My Profile</h2>
+
+        <p class="username">
+            <strong>Username:</strong> {{ request.user.username }}
+        </p>
+
+        {% if user_profile.profile_picture %}
+            <img src="{{ user_profile.profile_picture.url }}"
+                 alt="Profile Picture"
+                 class="profile-picture">
+        {% else %}
+            <p class="no-picture">No profile picture uploaded yet.</p>
+        {% endif %}
+
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            {{ form.as_p }}
+
+            <button type="submit">Upload / Change Picture</button>
+        </form>
+
+        <!-- MY TRIPS SECTION -->
+
+        <div class="trips-section">
+
+            <h2>My Trips</h2>
+
+            {% if trips %}
+
+                {% for trip in trips %}
+
+                    <div class="trip-card">
+
+                        <h3>{{ trip.destination_record.destination_name }}</h3>
+
+                        <p>
+                            <strong>Travel Date:</strong>
+                            {{ trip.travel_date }}
+                        </p>
+
+                        <p>
+                            <strong>Duration:</strong>
+                            {{ trip.duration_days }} day(s)
+                        </p>
+
+                        <p>
+                            <strong>Expected End Date:</strong>
+                            {{ trip.expected_end_date }}
+                        </p>
+
+                        <p>
+                            <strong>Status:</strong>
+                            <span class="status">{{ trip.status }}</span>
+                        </p>
+
+                        <div class="trip-actions">
+
+                            {% if trip.can_mark_completed %}
+
+                                <form method="POST"
+                                      action="{% url 'mark_trip_completed' trip.id %}">
+
+                                    {% csrf_token %}
+
+                                    <button type="submit">
+                                        Mark as Completed
+                                    </button>
+
+                                </form>
+
+                            {% endif %}
+
+                            {% if trip.status == 'Completed' %}
+
+                                {% if trip.trip_review %}
+
+                                    <a href="{% url 'review_trip' trip.id %}">
+                                        Edit Review
+                                    </a>
+
+                                {% else %}
+
+                                    <a href="{% url 'review_trip' trip.id %}">
+                                        Add Review
+                                    </a>
+
+                                {% endif %}
+
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+                {% endfor %}
+
+            {% else %}
+
+                <p class="empty-trips">
+                    You haven't planned any trips yet.
+                </p>
+
+            {% endif %}
+
+        </div>
+
+        <a href="{% url 'home' %}" class="back-link">
+            Back to Home
+        </a>
+
+    </div>
+
+</body>
+</html>

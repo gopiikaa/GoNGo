@@ -1,0 +1,370 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>GoNGo - Plan Your Trip</title>
+
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'gongo/css/lab1-style.css' %}?v=4">
+</head>
+
+<body>
+
+    <!-- Header -->
+    <header class="site-header">
+
+        <h1>GoNGo</h1>
+        <p>Pick, Plan, Pack, Go!</p>
+
+        <nav>
+            <a href="{% url 'home' %}">Home</a>
+            <a href="{% url 'destinations' %}">Destinations</a>
+            <a href="{% url 'trip_plan' %}" class="active">Plan Your Trip</a>
+
+            {% if user.is_authenticated %}
+                <span class="welcome-user">
+                    Welcome, {{ user.username }}!
+                </span>
+
+                <form method="POST" action="{% url 'logout' %}" class="logout-form">
+                    {% csrf_token %}
+                    <button type="submit" class="logout-button">Logout</button>
+                </form>
+            {% else %}
+                <a href="{% url 'login' %}">Login</a>
+                <a href="{% url 'signup' %}">Sign Up</a>
+            {% endif %}
+        </nav>
+
+    </header>
+
+
+    <!-- Main Content -->
+    <main class="page-container">
+
+        <section class="intro-section">
+            <h2>Plan Your Trip</h2>
+
+            <p>
+                Every great journey begins with a plan!
+                Tell us about your travel preferences and create
+                your next adventure with GoNGo.
+            </p>
+        </section>
+
+
+        <!-- Trip Planning Form -->
+        <section class="content-card trip-form-card">
+
+            <h2>Travel Details</h2>
+
+            <p class="form-description">
+                Fill in the details below to create your travel plan.
+            </p>
+
+            <form id="tripForm"
+                  action="{% url 'trip_plan' %}"
+                  method="post"
+                  autocomplete="on">
+
+                {% csrf_token %}
+
+
+                <!-- Personal Information -->
+                <fieldset class="form-section">
+
+                    <legend>Personal Information</legend>
+
+                    <div class="form-grid">
+
+                        <div class="form-group">
+                            <label for="fname">Full Name:</label>
+                            <input type="text"
+                                   id="fname"
+                                   name="full name"
+                                   placeholder="Enter your full name"
+                                   required
+                                   maxlength="25">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="email">Email:</label>
+                            <input type="email"
+                                   id="email"
+                                   name="email"
+                                   placeholder="example@gmail.com"
+                                   required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="mob">Mobile:</label>
+                            <input type="tel"
+                                   id="mob"
+                                   name="mob"
+                                   pattern="[0-9]{10}"
+                                   placeholder="Enter 10-digit mobile number"
+                                   required>
+                        </div>
+
+                    </div>
+
+                </fieldset>
+
+
+                <!-- Trip Details -->
+                <fieldset class="form-section">
+
+                    <legend>Trip Details</legend>
+
+                    <div class="form-grid">
+
+                        <div class="form-group">
+                            <label for="destination">Destination:</label>
+
+                            <select id="destination" name="destination" required>
+                                <option value="">-- Select Destination --</option>
+                                <option value="agra">Agra</option>
+                                <option value="ahmedabad">Ahmedabad</option>
+                                <option value="darjeeling">Darjeeling</option>
+                                <option value="delhi">Delhi</option>
+                                <option value="goa">Goa</option>
+                                <option value="hampi">Hampi</option>
+                                <option value="hyderabad">Hyderabad</option>
+                                <option value="jaipur">Jaipur</option>
+                                <option value="jodhpur">Jodhpur</option>
+                                <option value="kevadia">Kevadia</option>
+                                <option value="kodaikanal">Kodaikanal</option>
+                                <option value="manali">Manali</option>
+                                <option value="matheran">Matheran</option>
+                                <option value="meghalaya">Meghalaya</option>
+                                <option value="mumbai">Mumbai</option>
+                                <option value="munnar">Munnar</option>
+                                <option value="mysore">Mysore</option>
+                                <option value="rann-of-kutch">Rann of Kutch (Dhordo)</option>
+                                <option value="shimla">Shimla</option>
+                                <option value="udaipur">Udaipur</option>
+                                <option value="wayanad">Wayanad</option>
+                            </select>
+                        </div>
+
+
+                        <!-- Date of Travel -->
+                        <div class="form-group">
+                            <label for="dot">Date of Travel:</label>
+
+                            <input type="date"
+                                   id="dot"
+                                   name="dot"
+                                   required>
+
+                            <small>
+                                Please select a travel date at least 3 days
+                                from today to allow sufficient time for
+                                travel arrangements.
+                            </small>
+                        </div>
+
+
+                        <!-- Trip Duration -->
+                        <div class="form-group">
+                            <label for="duration_days">Number of Days:</label>
+
+                            <input type="number"
+                                   id="duration_days"
+                                   name="duration_days"
+                                   min="1"
+                                   placeholder="Enter trip duration in days"
+                                   required>
+                        </div>
+
+
+                        <div class="form-group">
+                            <label for="budget">Budget (in Rs.):</label>
+
+                            <input type="number"
+                                   id="budget"
+                                   name="budget"
+                                   min="2000"
+                                   placeholder="Enter your budget"
+                                   required>
+                        </div>
+
+                    </div>
+
+
+                    <!-- Accommodation Preference -->
+                    <div class="form-group">
+
+                        <label for="accommodation">
+                            Preferred Accommodation (Optional):
+                        </label>
+
+                        <select id="accommodation" name="accommodation">
+                            <option value="">No Preference</option>
+                        </select>
+
+                        <small>
+                            You may select one accommodation or leave this
+                            field as No Preference. GoNGo will assign a
+                            suitable option based on availability.
+                        </small>
+
+                    </div>
+
+
+                    <!-- Type of Trip -->
+                    <div class="form-group">
+
+                        <label>Type of Trip:</label>
+
+                        <div class="choice-group">
+
+                            <label>
+                                <input type="radio"
+                                       name="trip_type"
+                                       value="Solo"
+                                       required>
+                                Solo
+                            </label>
+
+                            <label>
+                                <input type="radio"
+                                       name="trip_type"
+                                       value="Family">
+                                Family
+                            </label>
+
+                            <label>
+                                <input type="radio"
+                                       name="trip_type"
+                                       value="Friends">
+                                Friends
+                            </label>
+
+                            <label>
+                                <input type="radio"
+                                       name="trip_type"
+                                       value="Couple">
+                                Couple
+                            </label>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- Number of Travellers -->
+                    <div class="form-grid">
+
+                        <div class="form-group">
+                            <label for="noa">Number of Adults:</label>
+
+                            <input type="number"
+                                   id="noa"
+                                   name="noa"
+                                   min="1"
+                                   required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="noc">Number of Children:</label>
+
+                            <input type="number"
+                                   id="noc"
+                                   name="noc"
+                                   min="0"
+                                   required>
+                        </div>
+
+                    </div>
+
+
+                    <!-- Destination-specific Activities -->
+                    <div class="form-group">
+
+                        <label>Activities You Prefer:</label>
+
+                        <div id="activityOptions" class="choice-group">
+
+                            <p>
+                                Select a destination to view its available activities.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                </fieldset>
+
+
+                <!-- Additional Information -->
+                <fieldset class="form-section">
+
+                    <legend>Additional Information</legend>
+
+                    <div class="form-group">
+
+                        <label for="message">Comments:</label>
+
+                        <textarea id="message"
+                                  name="message"
+                                  rows="4"
+                                  placeholder="Tell us about any special requirements or preferences..."></textarea>
+
+                    </div>
+
+                </fieldset>
+
+
+                <!-- Form Buttons -->
+                <div class="form-buttons">
+
+                    <input type="submit"
+                           value="Submit Trip Plan"
+                           class="primary-button">
+
+                    <input type="reset"
+                           value="Clear Form"
+                           class="secondary-button">
+
+                </div>
+
+            </form>
+
+
+            <!-- Dynamic Result -->
+            <div id="result"></div>
+
+        </section>
+
+    </main>
+
+
+    <!-- Footer -->
+    <footer class="site-footer">
+
+        <p>
+            Start your journey with
+            <a href="{% url 'home' %}">GoNGo</a>.
+        </p>
+
+        <p id="contact">
+            Contact Us:
+            <br>
+            Email: gongo@gmail.com
+            <br>
+            Mob: 7524639062
+        </p>
+
+        <p class="copyright">
+            &copy; 2026 GoNGo Travel. All rights reserved.
+        </p>
+
+    </footer>
+
+
+    <!-- JavaScript -->
+    <script src="{% static 'gongo/js/trip_plan.js' %}?v=3"></script>
+
+</body>
+</html>

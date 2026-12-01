@@ -1,0 +1,44 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>GoNGo - Review Your Trip</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'gongo/css/lab1-style.css' %}">
+</head>
+
+<body>
+
+    <header>
+        <h1>GoNGo - Review Your Trip</h1>
+    </header>
+
+    <main>
+        <section>
+            <h2>Share Your Travel Experience</h2>
+
+            <h3>
+                {% if trip.destination_record %}
+                    {{ trip.destination_record.destination_name }}
+                {% else %}
+                    {{ trip.destination_record.destination_name }}
+                {% endif %}
+            </h3>
+
+            <form method="POST">
+                {% csrf_token %}
+
+                {{ form.as_p }}
+
+                <button type="submit">Submit Review</button>
+            </form>
+
+            <br>
+
+            <a href="{% url 'view_trips' %}">Back to My Trips</a>
+
+        </section>
+    </main>
+
+</body>
+</html>

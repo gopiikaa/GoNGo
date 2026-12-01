@@ -1,0 +1,410 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>GoNGo - Explore Destinations</title>
+
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'gongo/css/lab1-style.css' %}?v=4">
+</head>
+
+<body>
+
+    <!-- Header -->
+    <header class="site-header">
+        <h1>GoNGo</h1>
+        <p>Discover Places. Create Memories. Explore More.</p>
+
+        <nav>
+            <a href="{% url 'home' %}">Home</a>
+            <a href="{% url 'destinations' %}" class="active">Destinations</a>
+            <a href="{% url 'trip_plan' %}">Plan Your Trip</a>
+
+            {% if user.is_authenticated %}
+                <span class="welcome-user">
+                    Welcome, {{ user.username }}!
+                </span>
+
+                <form method="POST" action="{% url 'logout' %}" class="logout-form">
+                    {% csrf_token %}
+                    <button type="submit" class="logout-button">Logout</button>
+                </form>
+            {% else %}
+                <a href="{% url 'login' %}">Login</a>
+                <a href="{% url 'signup' %}">Sign Up</a>
+            {% endif %}
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main class="page-container">
+
+        <section class="intro-section">
+            <h2>Explore Destinations</h2>
+            <p>
+                Find the perfect destination for your next adventure.
+                Whether you love beaches, mountains, nature or history,
+                GoNGo helps you discover your next favourite place.
+            </p>
+        </section>
+
+        <!-- Recently Viewed Destination using SESSION -->
+        {% if recent_destination %}
+        <section class="content-card">
+
+            <h2>Recently Viewed Destination</h2>
+
+            <p>
+                Your recently viewed destination is:
+                <strong>{{ recent_destination }}</strong>
+            </p>
+
+        </section>
+        {% endif %}
+
+        <!-- Selected Destination Details -->
+        {% if selected_destination_details %}
+
+        <section class="content-card">
+
+            <h2>{{ selected_destination }}</h2>
+
+            <p>
+                <strong>State / Region:</strong>
+                {{ selected_destination_details.state }}
+            </p>
+
+            <h3>Available Accommodation Recommendations</h3>
+
+            <p>
+                Explore these accommodation options while planning your trip.
+                You may select your preferred option in the trip-planning form,
+                or leave it unselected if you have no preference.
+            </p>
+
+            <ul>
+                {% for accommodation in selected_destination_details.accommodations %}
+                    <li>
+                        <strong>{{ accommodation.name }}</strong>
+                        – {{ accommodation.type }}
+                    </li>
+                {% endfor %}
+            </ul>
+
+            <h3>Activities Offered at This Destination</h3>
+
+            <p>Explore some of the activities you can include in your trip.</p>
+
+            <ul>
+                {% for activity in selected_destination_details.activities %}
+                    <li>{{ activity }}</li>
+                {% endfor %}
+            </ul>
+
+            <p>
+                <small>
+                    Accommodation recommendations are indicative.
+                    Prices and availability must be confirmed before booking.
+                </small>
+            </p>
+
+            <a href="{% url 'trip_plan' %}" class="primary-button">
+                Plan a Trip to {{ selected_destination }}
+            </a>
+
+        </section>
+
+        {% endif %}
+
+        <!-- Preferred Destination using COOKIE -->
+        <section class="content-card">
+
+            <h2>My Preferred Destination</h2>
+
+            <p>
+                Select your favourite destination and save it for your next visit.
+            </p>
+
+            <form method="POST" action="{% url 'destinations' %}">
+                {% csrf_token %}
+
+                <label for="preferred_destination">
+                    Choose Your Preferred Destination:
+                </label>
+
+                <select name="preferred_destination" id="preferred_destination" required>
+
+                    <option value="">-- Select Destination --</option>
+                    <option value="Agra">Agra</option>
+                    <option value="Ahmedabad">Ahmedabad</option>
+                    <option value="Darjeeling">Darjeeling</option>
+                    <option value="Delhi">Delhi</option>
+                    <option value="Goa">Goa</option>
+                    <option value="Hampi">Hampi</option>
+                    <option value="Hyderabad">Hyderabad</option>
+                    <option value="Jaipur">Jaipur</option>
+                    <option value="Jodhpur">Jodhpur</option>
+                    <option value="Kevadia">Kevadia</option>
+                    <option value="Kodaikanal">Kodaikanal</option>
+                    <option value="Manali">Manali</option>
+                    <option value="Matheran">Matheran</option>
+                    <option value="Meghalaya">Meghalaya</option>
+                    <option value="Mumbai">Mumbai</option>
+                    <option value="Munnar">Munnar</option>
+                    <option value="Mysore">Mysore</option>
+                    <option value="Rann of Kutch (Dhordo)">Rann of Kutch (Dhordo)</option>
+                    <option value="Shimla">Shimla</option>
+                    <option value="Udaipur">Udaipur</option>
+                    <option value="Wayanad">Wayanad</option>
+
+                </select>
+
+                <br><br>
+
+                <button type="submit" class="primary-button">
+                    Save Preferred Destination
+                </button>
+
+            </form>
+
+            <!-- Display Saved Preferred Destination -->
+            {% if preferred_destination %}
+
+                <p>
+                    Your preferred destination is:
+                    <strong>{{ preferred_destination }}</strong>
+                </p>
+
+                <form method="POST" action="{% url 'destinations' %}">
+                    {% csrf_token %}
+
+                    <input type="hidden" name="delete_preference" value="yes">
+
+                    <button type="submit" class="primary-button">
+                        Remove Preferred Destination
+                    </button>
+
+                </form>
+
+            {% endif %}
+
+        </section>
+
+        <!-- Popular Destinations -->
+        <section class="content-card">
+
+            <h2>Popular Travel Destinations</h2>
+
+            <p>Click on a destination to explore its accommodation and activities.</p>
+
+            <div class="destination-list">
+
+                <div class="destination-item">
+                    <h3><a href="{% url 'destinations' %}?place=Agra">Agra</a></h3>
+                    <p>Uttar Pradesh – Explore the Taj Mahal, Agra Fort and Mughal architecture.</p>
+                </div>
+
+                <div class="destination-item">
+                    <h3><a href="{% url 'destinations' %}?place=Ahmedabad">Ahmedabad</a></h3>
+                    <p>Gujarat – Discover heritage sites, Sabarmati Ashram and vibrant markets.</p>
+                </div>
+
+                <div class="destination-item">
+                    <h3><a href="{% url 'destinations' %}?place=Darjeeling">Darjeeling</a></h3>
+                    <p>West Bengal – Enjoy tea gardens, mountain views and the famous toy train.</p>
+                </div>
+
+                <div class="destination-item">
+                    <h3><a href="{% url 'destinations' %}?place=Delhi">Delhi</a></h3>
+                    <p>Delhi – Discover historical landmarks, museums and vibrant city life.</p>
+                </div>
+
+                <div class="destination-item">
+                    <h3><a href="{% url 'destinations' %}?place=Goa">Goa</a></h3>
+                    <p>Goa – Experience beautiful beaches, water sports and exciting adventures.</p>
+                </div>
+
+                <div class="destination-item">
+                    <h3><a href="{% url 'destinations' %}?place=Hampi">Hampi</a></h3>
+                    <p>Karnataka – Visit ancient ruins, temples and fascinating historical sites.</p>
+                </div>
+
+                <div class="destination-item">
+                    <h3><a href="{% url 'destinations' %}?place=Hyderabad">Hyderabad</a></h3>
+                    <p>Telangana – Explore historical monuments, museums and delicious food.</p>
+                </div>
+
+                <div class="destination-item">
+                    <h3><a href="{% url 'destinations' %}?place=Jaipur">Jaipur</a></h3>
+                    <p>Rajasthan – Experience royal architecture, forts and colourful markets.</p>
+                </div>
+
+                <div class="destination-item">
+                    <h3><a href="{% url 'destinations' %}?place=Jodhpur">Jodhpur</a></h3>
+                    <p>Rajasthan – Explore Mehrangarh Fort, blue houses and desert culture.</p>
+                </div>
+
+                <div class="destination-item">
+                    <h3><a href="{% url 'destinations' %}?place=Kevadia">Kevadia</a></h3>
+                    <p>Gujarat – Visit the Statue of Unity, Valley of Flowers and Sardar Sarovar Dam.</p>
+                </div>
+
+                <div class="destination-item">
+                    <h3><a href="{% url 'destinations' %}?place=Kodaikanal">Kodaikanal</a></h3>
+                    <p>Tamil Nadu – Enjoy peaceful lakes, hills and pleasant weather.</p>
+                </div>
+
+                <div class="destination-item">
+                    <h3><a href="{% url 'destinations' %}?place=Manali">Manali</a></h3>
+                    <p>Himachal Pradesh – Enjoy mountain views, adventure and natural beauty.</p>
+                </div>
+
+                <div class="destination-item">
+                    <h3><a href="{% url 'destinations' %}?place=Matheran">Matheran</a></h3>
+                    <p>Maharashtra – Explore scenic viewpoints, forests and peaceful walking trails.</p>
+                </div>
+
+                <div class="destination-item">
+                    <h3><a href="{% url 'destinations' %}?place=Meghalaya">Meghalaya</a></h3>
+                    <p>Meghalaya – Discover waterfalls, living root bridges and green landscapes.</p>
+                </div>
+
+                <div class="destination-item">
+                    <h3><a href="{% url 'destinations' %}?place=Mumbai">Mumbai</a></h3>
+                    <p>Maharashtra – Experience the Gateway of India, Marine Drive and city life.</p>
+                </div>
+
+                <div class="destination-item">
+                    <h3><a href="{% url 'destinations' %}?place=Munnar">Munnar</a></h3>
+                    <p>Kerala – Explore beautiful hill stations, tea gardens and scenic views.</p>
+                </div>
+
+                <div class="destination-item">
+                    <h3><a href="{% url 'destinations' %}?place=Mysore">Mysore</a></h3>
+                    <p>Karnataka – Discover royal palaces and rich cultural heritage.</p>
+                </div>
+
+                <div class="destination-item">
+                    <h3><a href="{% url 'destinations' %}?place=Rann%20of%20Kutch%20(Dhordo)">Rann of Kutch (Dhordo)</a></h3>
+                    <p>Gujarat – Experience the white salt desert and the famous Rann Utsav.</p>
+                </div>
+
+                <div class="destination-item">
+                    <h3><a href="{% url 'destinations' %}?place=Shimla">Shimla</a></h3>
+                    <p>Himachal Pradesh – Enjoy colonial architecture, mountain views and scenic walks.</p>
+                </div>
+
+                <div class="destination-item">
+                    <h3><a href="{% url 'destinations' %}?place=Udaipur">Udaipur</a></h3>
+                    <p>Rajasthan – Explore beautiful lakes, palaces and royal heritage.</p>
+                </div>
+
+                <div class="destination-item">
+                    <h3><a href="{% url 'destinations' %}?place=Wayanad">Wayanad</a></h3>
+                    <p>Kerala – Explore waterfalls, forests and beautiful landscapes.</p>
+                </div>
+
+            </div>
+
+            <p class="more-destinations">
+                Explore 21 beautiful destinations across India with GoNGo!
+            </p>
+
+        </section>
+
+        <!-- Destination Comparison -->
+        <section class="content-card">
+
+            <h2>Destination Comparison</h2>
+
+            <p>Compare popular destinations before planning your journey.</p>
+
+            <div class="table-container">
+                <table class="destination-table">
+
+                    <thead>
+                        <tr>
+                            <th>Destination</th>
+                            <th>Best For</th>
+                            <th>Suggested Days</th>
+                            <th>Approx. Budget</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <tr>
+                            <td>Mysore</td>
+                            <td>Culture & Heritage</td>
+                            <td>2 days</td>
+                            <td>Rs. 4,000</td>
+                        </tr>
+
+                        <tr>
+                            <td>Goa</td>
+                            <td>Beaches & Adventure</td>
+                            <td>3 days</td>
+                            <td>Rs. 7,000</td>
+                        </tr>
+
+                        <tr>
+                            <td>Manali</td>
+                            <td>Mountains & Nature</td>
+                            <td>4 days</td>
+                            <td>Rs. 10,000</td>
+                        </tr>
+
+                        <tr>
+                            <td>Jaipur</td>
+                            <td>History & Culture</td>
+                            <td>3 days</td>
+                            <td>Rs. 6,000</td>
+                        </tr>
+                    </tbody>
+
+                </table>
+            </div>
+
+        </section>
+
+        <!-- Call to Action -->
+        <section class="planning-section">
+
+            <h2>Ready for Your Next Adventure?</h2>
+
+            <p>
+                Choose your destination, set your budget and create
+                your travel plan with GoNGo.
+            </p>
+
+            <a href="{% url 'trip_plan' %}" class="primary-button">
+                Start Planning Your Trip
+            </a>
+
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+
+        <p>
+            Planning Tip: Compare travel distance, accommodation
+            costs and activities before selecting your destination.
+        </p>
+
+        <p id="contact">
+            Contact Us:
+            <br>
+            Email: gongo@gmail.com
+            <br>
+            Mob: 7524639062
+        </p>
+
+        <p class="copyright">
+            &copy; 2026 GoNGo Travel. All rights reserved.
+        </p>
+
+    </footer>
+
+</body>
+</html>

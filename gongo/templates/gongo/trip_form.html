@@ -1,0 +1,27 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>GoNGo - Trip Form</title>
+</head>
+
+<body>
+
+    <h1>GoNGo - Plan Your Trip</h1>
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <button type="submit">Save Trip</button>
+
+    </form>
+
+    <br>
+
+    <a href="{% url 'view_trips' %}">View All Trips</a>
+
+</body>
+</html>

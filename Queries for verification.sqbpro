@@ -1,0 +1,479 @@
+<?xml version="1.0" encoding="UTF-8"?><sqlb_project><db path="db.sqlite3" readonly="0" foreign_keys="1" case_sensitive_like="0" temp_store="0" wal_autocheckpoint="1000" synchronous="2"/><attached/><window><main_tabs open="structure browser pragmas query" current="3"/></window><tab_structure><column_width id="0" width="300"/><column_width id="1" width="0"/><column_width id="2" width="100"/><column_width id="3" width="5375"/><column_width id="4" width="0"/><expanded_item id="0" parent="1"/><expanded_item id="1" parent="1"/><expanded_item id="2" parent="1"/><expanded_item id="3" parent="1"/></tab_structure><tab_browse><table title="auth_group" custom_title="0" dock_id="1" table="4,10:mainauth_group"/><dock_state state="000000ff00000000fd00000001000000020000000000000000fc0100000001fb000000160064006f0063006b00420072006f00770073006500310100000000ffffffff0000011300ffffff000000000000000000000004000000040000000800000008fc00000000"/><default_encoding codec=""/><browse_table_settings/></tab_browse><tab_sql><sql name="SQL 1*">
+-- =========================================================
+-- GONGO TRAVEL PLANNER
+-- DBMS SQL PROJECT
+-- Database: SQLite
+-- =========================================================
+
+
+-- =========================================================
+-- 1. BASIC SELECT QUERIES
+-- =========================================================
+
+-- Display all destinations
+SELECT * FROM gongo_destination;
+
+-- Display all accommodations
+SELECT * FROM gongo_accommodation;
+
+-- Display all activities
+SELECT * FROM gongo_activity;
+
+-- Display all trips
+SELECT * FROM gongo_trip;
+
+-- Display all reviews
+SELECT * FROM gongo_review;
+
+-- Display all profiles
+SELECT * FROM gongo_profile;
+
+
+-- =========================================================
+-- 2. WHERE CLAUSE
+-- =========================================================
+
+-- Display destinations in Kerala
+SELECT *
+FROM gongo_destination
+WHERE state_region = 'Kerala';
+
+-- Display destinations in Karnataka
+SELECT *
+FROM gongo_destination
+WHERE state_region = 'Karnataka';
+
+-- Display trips with budget greater than 10000
+SELECT *
+FROM gongo_trip
+WHERE budget &gt; 10000;
+
+-- Display completed trips
+SELECT *
+FROM gongo_trip
+WHERE status = 'Completed';
+
+
+-- =========================================================
+-- 3. ORDER BY CLAUSE
+-- =========================================================
+
+-- Sort destinations alphabetically
+SELECT *
+FROM gongo_destination
+ORDER BY destination_name ASC;
+
+-- Sort destinations in reverse alphabetical order
+SELECT *
+FROM gongo_destination
+ORDER BY destination_name DESC;
+
+-- Sort trips by budget from highest to lowest
+SELECT *
+FROM gongo_trip
+ORDER BY budget DESC;
+
+
+-- =========================================================
+-- 4. DISTINCT
+-- =========================================================
+
+-- Display different trip types
+SELECT DISTINCT trip_type
+FROM gongo_trip;
+
+-- Display different destination states
+SELECT DISTINCT state_region
+FROM gongo_destination;
+
+
+-- =========================================================
+-- 5. AGGREGATE FUNCTIONS
+-- =========================================================
+
+-- Count total trips
+SELECT COUNT(*) AS total_trips
+FROM gongo_trip;
+
+-- Calculate average trip budget
+SELECT AVG(budget) AS average_budget
+FROM gongo_trip;
+
+-- Find maximum trip budget
+SELECT MAX(budget) AS maximum_budget
+FROM gongo_trip;
+
+-- Find minimum trip budget
+SELECT MIN(budget) AS minimum_budget
+FROM gongo_trip;
+
+-- Calculate all budget statistics together
+SELECT
+    COUNT(*) AS total_trips,
+    AVG(budget) AS average_budget,
+    MAX(budget) AS maximum_budget,
+    MIN(budget) AS minimum_budget
+FROM gongo_trip;
+
+
+-- =========================================================
+-- 6. GROUP BY CLAUSE
+-- =========================================================
+
+-- Count trips by trip type
+SELECT
+    trip_type,
+    COUNT(*) AS total_trips
+FROM gongo_trip
+GROUP BY trip_type;
+
+-- Count trips for each destination
+SELECT
+    d.destination_name,
+    COUNT(t.id) AS total_trips
+FROM gongo_destination d
+LEFT JOIN gongo_trip t
+    ON d.id = t.destination_record_id
+GROUP BY d.id, d.destination_name
+ORDER BY total_trips DESC;
+
+
+-- =========================================================
+-- 7. HAVING CLAUSE
+-- =========================================================
+
+-- Display trip types having more than two trips
+SELECT
+    trip_type,
+    COUNT(*) AS total_trips
+FROM gongo_trip
+GROUP BY trip_type
+HAVING COUNT(*) &gt; 2;
+
+
+-- =========================================================
+-- 8. INNER JOIN
+-- =========================================================
+
+-- Display trips with their destination names
+SELECT
+    t.id AS trip_id,
+    t.traveller,
+    d.destination_name,
+    t.travel_date,
+    t.budget
+FROM gongo_trip t
+INNER JOIN gongo_destination d
+    ON t.destination_record_id = d.id;
+
+
+-- Display trips with their destinations and accommodations
+SELECT
+    t.id AS trip_id,
+    t.traveller,
+    d.destination_name,
+    a.accommodation_name
+FROM gongo_trip t
+INNER JOIN gongo_destination d
+    ON t.destination_record_id = d.id
+INNER JOIN gongo_accommodation a
+    ON t.accommodation_id = a.id;
+
+
+-- =========================================================
+-- 9. LEFT JOIN
+-- =========================================================
+
+-- Display all trips, including trips without accommodation
+SELECT
+    t.id AS trip_id,
+    t.traveller,
+    d.destination_name,
+    a.accommodation_name
+FROM gongo_trip t
+LEFT JOIN gongo_destination d
+    ON t.destination_record_id = d.id
+LEFT JOIN gongo_accommodation a
+    ON t.accommodation_id = a.id;
+
+
+-- Display all destinations and their trips
+-- Includes destinations without trips
+SELECT
+    d.destination_name,
+    t.id AS trip_id,
+    t.traveller
+FROM gongo_destination d
+LEFT JOIN gongo_trip t
+    ON d.id = t.destination_record_id;
+
+
+-- =========================================================
+-- 10. MANY-TO-MANY JOIN
+-- =========================================================
+
+-- Display trips and their selected activities
+SELECT
+    t.id AS trip_id,
+    t.traveller,
+    d.destination_name,
+    a.activity_name
+FROM gongo_trip t
+INNER JOIN gongo_destination d
+    ON t.destination_record_id = d.id
+INNER JOIN gongo_tripactivity ta
+    ON t.id = ta.trip_id
+INNER JOIN gongo_activity a
+    ON ta.activity_id = a.id
+ORDER BY t.id;
+
+
+-- Display activities available in Goa and Wayanad
+SELECT
+    d.destination_name,
+    a.activity_name,
+    a.estimated_cost
+FROM gongo_activity a
+INNER JOIN gongo_destination d
+    ON a.destination_id = d.id
+WHERE d.destination_name IN ('Goa', 'Wayanad')
+ORDER BY d.destination_name;
+
+
+-- =========================================================
+-- 11. ONE-TO-ONE JOIN
+-- =========================================================
+
+-- Display trips and their reviews
+SELECT
+    t.id AS trip_id,
+    t.traveller,
+    d.destination_name,
+    r.rating,
+    r.review_text
+FROM gongo_trip t
+LEFT JOIN gongo_destination d
+    ON t.destination_record_id = d.id
+LEFT JOIN gongo_review r
+    ON t.id = r.trip_id;
+
+
+-- Display users and their profiles
+SELECT
+    u.id AS user_id,
+    u.username,
+    p.profile_picture
+FROM auth_user u
+LEFT JOIN gongo_profile p
+    ON u.id = p.user_id;
+
+
+-- =========================================================
+-- 12. SUBQUERY
+-- =========================================================
+
+-- Display trips with budget above the average budget
+SELECT
+    id,
+    traveller,
+    destination_record_id,
+    budget
+FROM gongo_trip
+WHERE budget &gt; (
+    SELECT AVG(budget)
+    FROM gongo_trip
+);
+
+
+-- Display destinations having at least one trip
+SELECT *
+FROM gongo_destination
+WHERE id IN (
+    SELECT destination_record_id
+    FROM gongo_trip
+);
+
+
+-- =========================================================
+-- 13. CRUD OPERATIONS
+-- =========================================================
+
+-- CRUD DEMONSTRATION
+-- Run this complete transaction as ONE operation.
+-- ROLLBACK ensures that no test data remains permanently.
+
+BEGIN TRANSACTION;
+
+-- CREATE: Insert a temporary destination
+INSERT INTO gongo_destination
+    (destination_name, state_region, country, description)
+VALUES
+    ('GoNGo CRUD Demo Destination',
+     'Test Region',
+     'India',
+     'Temporary record for CRUD demonstration');
+
+-- READ: Display the inserted record
+SELECT *
+FROM gongo_destination
+WHERE destination_name = 'GoNGo CRUD Demo Destination';
+
+-- UPDATE: Change the description
+UPDATE gongo_destination
+SET description = 'Updated temporary description'
+WHERE destination_name = 'GoNGo CRUD Demo Destination';
+
+-- READ: Verify the update
+SELECT *
+FROM gongo_destination
+WHERE destination_name = 'GoNGo CRUD Demo Destination';
+
+-- DELETE: Remove the temporary record
+DELETE FROM gongo_destination
+WHERE destination_name = 'GoNGo CRUD Demo Destination';
+
+-- READ: Verify deletion inside the transaction
+SELECT *
+FROM gongo_destination
+WHERE destination_name = 'GoNGo CRUD Demo Destination';
+
+-- ROLLBACK: Restore the original database state
+ROLLBACK;
+
+
+-- =========================================================
+-- 14. DATABASE STRUCTURE
+-- =========================================================
+
+-- Display all tables
+SELECT name
+FROM sqlite_master
+WHERE type = 'table'
+ORDER BY name;
+
+-- Display Trip table structure
+PRAGMA table_info('gongo_trip');
+
+-- Display Destination table structure
+PRAGMA table_info('gongo_destination');
+
+-- Display Accommodation table structure
+PRAGMA table_info('gongo_accommodation');
+
+-- Display Activity table structure
+PRAGMA table_info('gongo_activity');
+
+-- Display TripActivity table structure
+PRAGMA table_info('gongo_tripactivity');
+
+-- Display Review table structure
+PRAGMA table_info('gongo_review');
+
+-- Display Profile table structure
+PRAGMA table_info('gongo_profile');
+
+
+-- =========================================================
+-- 15. FOREIGN KEY RELATIONSHIPS
+-- =========================================================
+
+PRAGMA foreign_key_list('gongo_trip');
+
+PRAGMA foreign_key_list('gongo_accommodation');
+
+PRAGMA foreign_key_list('gongo_activity');
+
+PRAGMA foreign_key_list('gongo_tripactivity');
+
+PRAGMA foreign_key_list('gongo_review');
+
+PRAGMA foreign_key_list('gongo_profile');
+
+
+-- =========================================================
+-- 16. UNIQUE CONSTRAINTS
+-- =========================================================
+
+PRAGMA index_list('gongo_accommodation');
+
+PRAGMA index_info('sqlite_autoindex_gongo_accommodation_1');
+
+PRAGMA index_list('gongo_activity');
+
+PRAGMA index_info('sqlite_autoindex_gongo_activity_1');
+
+PRAGMA index_list('gongo_tripactivity');
+
+PRAGMA index_info('sqlite_autoindex_gongo_tripactivity_1');
+
+PRAGMA index_list('gongo_review');
+
+PRAGMA index_info('sqlite_autoindex_gongo_review_1');
+
+PRAGMA index_list('gongo_profile');
+
+PRAGMA index_info('sqlite_autoindex_gongo_profile_1');
+
+
+-- =========================================================
+-- 17. CHECK CONSTRAINTS
+-- =========================================================
+
+-- Display Trip table definition
+SELECT sql
+FROM sqlite_master
+WHERE type = 'table'
+AND name = 'gongo_trip';
+
+-- Display Review table definition
+SELECT sql
+FROM sqlite_master
+WHERE type = 'table'
+AND name = 'gongo_review';
+
+
+-- =========================================================
+-- 18. DATABASE INTEGRITY
+-- =========================================================
+
+-- Check foreign key violations
+PRAGMA foreign_key_check;
+
+
+-- =========================================================
+-- 19. FINAL DATABASE RECORD COUNTS
+-- =========================================================
+
+SELECT 'Destination' AS table_name, COUNT(*) AS total
+FROM gongo_destination
+
+UNION ALL
+
+SELECT 'Accommodation', COUNT(*)
+FROM gongo_accommodation
+
+UNION ALL
+
+SELECT 'Activity', COUNT(*)
+FROM gongo_activity
+
+UNION ALL
+
+SELECT 'Trip', COUNT(*)
+FROM gongo_trip
+
+UNION ALL
+
+SELECT 'TripActivity', COUNT(*)
+FROM gongo_tripactivity
+
+UNION ALL
+
+SELECT 'Review', COUNT(*)
+FROM gongo_review
+
+UNION ALL
+
+SELECT 'Profile', COUNT(*)
+FROM gongo_profile;
+</sql><current_tab id="0"/></tab_sql></sqlb_project>

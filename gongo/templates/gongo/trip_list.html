@@ -1,0 +1,108 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>GoNGo - All Trips</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'gongo/css/lab1-style.css' %}">
+</head>
+
+<body>
+
+    <header>
+        <h2>All Planned Trips</h2>
+    </header>
+
+    <nav>
+        <a href="{% url 'home' %}">Home</a>
+        <a href="{% url 'destinations' %}">Destinations</a>
+        <a href="{% url 'trip_plan' %}">Plan Your Trip</a>
+
+        {% if user.is_authenticated %}
+            {% if is_admin_user %}
+                <a href="{% url 'admin_dashboard' %}">Admin Panel</a>
+            {% else %}
+                <a href="{% url 'user_dashboard' %}">Dashboard</a>
+            {% endif %}
+        {% endif %}
+    </nav>
+
+    <main>
+        <section>
+
+            <h3>Saved Trips</h3>
+
+            <a href="{% url 'create_trip' %}">Add New Trip</a>
+
+            <hr>
+
+            {% for trip in trips %}
+
+                <h3>
+                    {% if trip.destination_record %}
+                        {{ trip.destination_record.destination_name }}
+                    {% else %}
+                        {{ trip.destination|default:"Not available"|title }}
+                    {% endif %}
+                </h3>
+
+                <p>Traveller: {{ trip.traveller }}</p>
+                <p>Email: {{ trip.email }}</p>
+                <p>Mobile: {{ trip.mobile }}</p>
+
+                {% if is_admin_user %}
+                    <p>Created By: {{ trip.user.username|default:"Not assigned" }}</p>
+                {% endif %}
+
+                <p>Travel Date: {{ trip.travel_date|date:"d M Y" }}</p>
+                <p>Duration: {{ trip.duration_days }} day(s)</p>
+                <p>Expected End Date: {{ trip.expected_end_date|date:"d M Y" }}</p>
+                <p>Status: {{ trip.status }}</p>
+
+                <p>Budget: Rs. {{ trip.budget }}</p>
+                <p>Trip Type: {{ trip.trip_type }}</p>
+                <p>Adults: {{ trip.adults_count }}</p>
+                <p>Children: {{ trip.children_count }}</p>
+
+                <p>
+                    Accommodation:
+                    {% if trip.accommodation %}
+                        {{ trip.accommodation.accommodation_name }}
+                    {% else %}
+                        No Preference
+                    {% endif %}
+                </p>
+
+                <p>Activities: {{ trip.activities_display }}</p>
+
+                <p>Comments: {{ trip.comments }}</p>
+
+                {% if trip.user_id == request.user.id %}
+
+                    <a href="{% url 'update_trip' trip.id %}">Edit</a>
+                    |
+                    <a href="{% url 'delete_trip' trip.id %}">Delete</a>
+                    |
+
+                {% elif is_admin_user %}
+
+                    <span>View Only</span>
+                    |
+
+                {% endif %}
+
+                <a href="{% url 'download_trip_pdf' trip.id %}">Download PDF</a>
+
+                <hr>
+
+            {% empty %}
+
+                <p>No trips have been added yet.</p>
+
+            {% endfor %}
+
+        </section>
+    </main>
+
+</body>
+</html>

@@ -1,0 +1,1134 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>GoNGo - Travel Planning & Trip Management</title>
+
+    {% load static %}
+
+    <link rel="stylesheet" href="{% static 'gongo/css/lab1-style.css' %}?v=5">
+
+    <style>
+        /* USER HOME PAGE LAYOUT */
+
+        .user-home-container {
+            max-width: 1100px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .welcome-card {
+            background-color: #e0f2ed;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 25px;
+        }
+
+        .profile-link {
+            display: block;
+            flex-shrink: 0;
+        }
+
+        .profile-picture {
+            width: 105px;
+            height: 105px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #16856b;
+        }
+
+        .profile-placeholder {
+            width: 105px;
+            height: 105px;
+            border-radius: 50%;
+            background-color: #16856b;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .welcome-text h2 {
+            color: #16856b;
+            margin-top: 0;
+            margin-bottom: 10px;
+        }
+
+        .welcome-text p {
+            margin: 6px 0;
+        }
+
+        .trip-count-card {
+            background-color: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 25px;
+            text-align: center;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+        }
+
+        .trip-count-card h3 {
+            color: #555;
+            margin: 0;
+        }
+
+        .trip-count-card h2 {
+            color: #16856b;
+            font-size: 32px;
+            margin: 10px 0 0;
+        }
+
+        .trips-card {
+            background-color: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+        }
+
+        .trips-card h2 {
+            color: #16856b;
+            margin-top: 0;
+        }
+
+        .table-container {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .trips-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        .trips-table th,
+        .trips-table td {
+            border: 1px solid #ddd;
+            padding: 13px 10px;
+            text-align: center;
+        }
+
+        .trips-table th {
+            background-color: #16856b;
+            color: white;
+        }
+
+        .trips-table tr:nth-child(even) {
+            background-color: #f5faf8;
+        }
+
+        .trip-actions {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .trip-actions a {
+            text-decoration: none;
+            padding: 6px 10px;
+            border-radius: 4px;
+            color: white;
+            font-size: 13px;
+        }
+
+        .edit-link {
+            background-color: #16856b;
+        }
+
+        .delete-link {
+            background-color: #c0392b;
+        }
+
+        .download-link {
+            background-color: #3867a8;
+        }
+
+        .trip-actions a:hover {
+            opacity: 0.8;
+        }
+
+        .plan-trip-button {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 12px 22px;
+            background-color: #16856b;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+
+        .plan-trip-button:hover {
+            background-color: #106b55;
+        }
+
+
+        /* NAVIGATION ALIGNMENT */
+
+        header nav {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        header nav a {
+            display: inline-block;
+            margin: 0;
+            white-space: nowrap;
+        }
+
+        header nav .welcome-user {
+            display: inline-block;
+            margin: 0;
+            white-space: nowrap;
+        }
+
+        header nav .logout-form {
+            display: inline-flex;
+            align-items: center;
+            margin: 0;
+            padding: 0;
+        }
+
+        header nav .logout-button {
+            margin: 0;
+            white-space: nowrap;
+        }
+
+
+        /* TRAVEL SLIDESHOW */
+
+        .slideshow-container {
+            width: 100%;
+            height: 420px;
+            position: relative;
+            overflow: hidden;
+            background-color: transparent;
+            padding: 0;
+            margin: 0 0 25px 0;
+            border-radius: 0;
+            box-shadow: none;
+            box-sizing: border-box;
+        }
+
+        .slide {
+            display: none;
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+
+        .slide.active {
+            display: block;
+            animation: slideFade 1s;
+        }
+
+        .slide img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .slide::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(
+                to top,
+                rgba(0, 0, 0, 0.65),
+                rgba(0, 0, 0, 0.05)
+            );
+        }
+
+        .slide-caption {
+            position: absolute;
+            bottom: 75px;
+            left: 8%;
+            color: white;
+            z-index: 2;
+            max-width: 650px;
+        }
+
+        .slide-caption h2 {
+            color: white;
+            font-size: 36px;
+            margin-bottom: 10px;
+        }
+
+        .slide-caption p {
+            color: white;
+            font-size: 17px;
+            margin-bottom: 0;
+        }
+
+        .slide-button {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background-color: rgba(0, 0, 0, 0.45);
+            color: white;
+            border: none;
+            padding: 14px 18px;
+            font-size: 22px;
+            cursor: pointer;
+            border-radius: 5px;
+            z-index: 3;
+            transition: 0.3s;
+        }
+
+        .slide-button:hover {
+            background-color: #126b59;
+        }
+
+        .slide-button.prev {
+            left: 20px;
+        }
+
+        .slide-button.next {
+            right: 20px;
+        }
+
+        .slide-dots {
+            position: absolute;
+            bottom: 25px;
+            left: 0;
+            width: 100%;
+            text-align: center;
+            z-index: 3;
+        }
+
+        .dot {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            margin: 0 5px;
+            background-color: rgba(255,255,255,0.6);
+            border-radius: 50%;
+            cursor: pointer;
+        }
+
+        .dot.active,
+        .dot:hover {
+            background-color: white;
+            transform: scale(1.2);
+        }
+
+        @keyframes slideFade {
+            from {
+                opacity: 0.5;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+
+        /* HOMEPAGE INTRODUCTION */
+
+        .home-intro {
+            text-align: center;
+            background-color: #e2f2ed;
+            padding: 35px;
+            border-radius: 12px;
+            margin-top: 30px;
+        }
+
+        .home-intro h2 {
+            color: #126b59;
+            font-size: 28px;
+        }
+
+        .home-intro p {
+            max-width: 850px;
+            margin: 0 auto;
+            font-size: 16px;
+            line-height: 1.8;
+        }
+
+
+        /* DESTINATION CARDS */
+
+        .home-destinations {
+            margin-top: 30px;
+        }
+
+        .home-destinations > h2,
+        .features-section > h2 {
+            text-align: center;
+            color: #126b59;
+            margin-bottom: 10px;
+        }
+
+        .section-description {
+            text-align: center;
+            color: #65736d;
+            margin-bottom: 25px;
+        }
+
+        .destination-list {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 22px;
+            margin-top: 20px;
+        }
+
+        .destination-card {
+            background-color: #f3f8f6;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid #dcebe5;
+            transition: 0.3s;
+        }
+
+        .destination-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 5px 14px rgba(28, 70, 60, 0.12);
+        }
+
+        .destination-card img {
+            width: 100%;
+            height: 230px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .destination-card-content {
+            padding: 20px;
+        }
+
+        .destination-card-content h3 {
+            color: #126b59;
+            font-size: 20px;
+            margin-bottom: 10px;
+        }
+
+        .destination-card-content p {
+            color: #596963;
+            line-height: 1.7;
+        }
+
+        .destination-card-content ul {
+            padding-left: 20px;
+            margin-bottom: 0;
+        }
+
+        .destination-card-content li {
+            margin-bottom: 5px;
+        }
+
+        .more-destinations {
+            text-align: center;
+            margin-top: 25px;
+        }
+
+        .more-destinations a {
+            color: #126b59;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .more-destinations a:hover {
+            text-decoration: underline;
+        }
+
+
+        /* WHY CHOOSE GONGO */
+
+        .features-section {
+            margin-top: 30px;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+            margin-top: 25px;
+        }
+
+        .feature-card {
+            background-color: #f3f8f6;
+            border-left: 4px solid #16856b;
+            border-radius: 8px;
+            padding: 20px;
+        }
+
+        .feature-card h3 {
+            color: #126b59;
+            margin-bottom: 8px;
+        }
+
+        .feature-card p {
+            color: #596963;
+            margin-bottom: 0;
+        }
+
+
+        /* RESPONSIVE DESIGN */
+
+        @media (max-width: 700px) {
+
+            header nav {
+                gap: 10px;
+                padding: 10px;
+            }
+
+            .welcome-card {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .trips-card {
+                padding: 15px;
+            }
+
+            .trips-table {
+                min-width: 950px;
+            }
+
+            .slideshow-container {
+                height: 300px;
+            }
+
+            .slide-caption {
+                bottom: 65px;
+                left: 12%;
+                right: 12%;
+            }
+
+            .slide-caption h2 {
+                font-size: 23px;
+            }
+
+            .slide-caption p {
+                font-size: 13px;
+            }
+
+            .slide-button {
+                padding: 9px 12px;
+                font-size: 17px;
+            }
+
+            .slide-button.prev {
+                left: 8px;
+            }
+
+            .slide-button.next {
+                right: 8px;
+            }
+
+            .destination-list,
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .destination-card img {
+                height: 200px;
+            }
+
+            .home-intro {
+                padding: 24px;
+            }
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <!-- HEADER AND NAVIGATION -->
+
+    <header>
+        <h1 align="center">GoNGo</h1>
+
+        <p align="center">
+            Pick, Plan, Pack, Go!
+        </p>
+
+        <nav>
+            <a href="{% url 'home' %}">Home</a>
+            <a href="{% url 'destinations' %}">Destinations</a>
+            <a href="{% url 'trip_plan' %}">Plan Your Trip</a>
+            <a href="{% url 'public_reviews' %}">Reviews</a>
+
+            {% if user.is_authenticated %}
+
+                {% if is_admin_user %}
+                    <a href="{% url 'admin_dashboard' %}">Admin Panel</a>
+                {% else %}
+                    <a href="{% url 'user_dashboard' %}">Dashboard</a>
+                {% endif %}
+
+                <span class="welcome-user">
+                    Welcome, {{ user.username }}!
+                </span>
+
+                <form method="POST" action="{% url 'logout' %}" class="logout-form">
+                    {% csrf_token %}
+                    <button type="submit" class="logout-button">
+                        Logout
+                    </button>
+                </form>
+
+            {% else %}
+
+                <a href="{% url 'login' %}">Login</a>
+                <a href="{% url 'signup' %}">Sign Up</a>
+
+            {% endif %}
+        </nav>
+    </header>
+
+
+    <!-- TRAVEL IMAGE SLIDESHOW -->
+
+    <section class="slideshow-container">
+
+        <div class="slide active">
+            <img src="{% static 'gongo/images/slide1.jpg' %}"
+                 alt="Beautiful mountain landscape">
+
+            <div class="slide-caption">
+                <h2>Explore the Mountains</h2>
+                <p>Discover breathtaking landscapes and peaceful destinations.</p>
+            </div>
+        </div>
+
+        <div class="slide">
+            <img src="{% static 'gongo/images/slide2.jpg' %}"
+                 alt="Beautiful tropical beach">
+
+            <div class="slide-caption">
+                <h2>Relax by the Beach</h2>
+                <p>Enjoy sunny beaches and refreshing ocean views.</p>
+            </div>
+        </div>
+
+        <div class="slide">
+            <img src="{% static 'gongo/images/slide3.jpg' %}"
+                 alt="Snow-covered mountain scenery">
+
+            <div class="slide-caption">
+                <h2>Experience Winter Wonders</h2>
+                <p>Make unforgettable memories among snowy mountains.</p>
+            </div>
+        </div>
+
+        <div class="slide">
+            <img src="{% static 'gongo/images/slide4.jpg' %}"
+                 alt="Waterfall surrounded by a green forest">
+
+            <div class="slide-caption">
+                <h2>Discover Nature</h2>
+                <p>Find peace in beautiful waterfalls and green forests.</p>
+            </div>
+        </div>
+
+        <div class="slide">
+            <img src="{% static 'gongo/images/slide5.jpg' %}"
+                 alt="Beautiful aerial view of a city">
+
+            <div class="slide-caption">
+                <h2>Explore New Cities</h2>
+                <p>Discover new places, cultures and experiences.</p>
+            </div>
+        </div>
+
+
+        <!-- PREVIOUS AND NEXT BUTTONS -->
+
+        <button class="slide-button prev"
+                onclick="changeSlide(-1)"
+                aria-label="Previous slide">
+            &#10094;
+        </button>
+
+        <button class="slide-button next"
+                onclick="changeSlide(1)"
+                aria-label="Next slide">
+            &#10095;
+        </button>
+
+
+        <!-- SLIDESHOW NAVIGATION DOTS -->
+
+        <div class="slide-dots">
+            <span class="dot active" onclick="showSlide(0)"></span>
+            <span class="dot" onclick="showSlide(1)"></span>
+            <span class="dot" onclick="showSlide(2)"></span>
+            <span class="dot" onclick="showSlide(3)"></span>
+            <span class="dot" onclick="showSlide(4)"></span>
+        </div>
+
+    </section>
+
+
+    <main>
+
+        <!-- NORMAL USER HOME PAGE -->
+
+        {% if user.is_authenticated and user_profile %}
+
+        <div class="user-home-container">
+
+            <!-- WELCOME AND PROFILE SECTION -->
+
+            <section class="welcome-card">
+
+                <a href="{% url 'profile' %}"
+                   class="profile-link"
+                   title="Manage Profile">
+
+                    {% if user_profile.profile_picture %}
+
+                        <img src="{{ user_profile.profile_picture.url }}"
+                             alt="Profile Picture"
+                             class="profile-picture">
+
+                    {% else %}
+
+                        <div class="profile-placeholder">
+                            Add Photo
+                        </div>
+
+                    {% endif %}
+
+                </a>
+
+                <div class="welcome-text">
+
+                    <h2>Welcome, {{ user.username }}!</h2>
+
+                    <p>
+                        You have visited GoNGo {{ visit_count }} times
+                        during this session.
+                    </p>
+
+                    <p>Welcome to your GoNGo account.</p>
+
+                    <p>Plan your journeys and manage your personal travel details here.</p>
+
+                    <p>Click your profile picture to edit or manage your profile.</p>
+
+                </div>
+
+            </section>
+
+
+            <!-- TOTAL TRIPS -->
+
+            <section class="trip-count-card">
+
+                <h3>My Total Trips</h3>
+
+                <h2>{{ trips.count }}</h2>
+
+            </section>
+
+
+            <!-- MY PLANNED TRIPS -->
+
+            <section class="trips-card">
+
+                <h2>My Planned Trips</h2>
+
+                <div class="table-container">
+
+                    <table class="trips-table">
+
+                        <tr>
+                            <th>Destination</th>
+                            <th>Travel Date</th>
+                            <th>Budget</th>
+                            <th>Trip Type</th>
+                            <th>Accommodation</th>
+                            <th>Activities</th>
+                            <th>Actions</th>
+                        </tr>
+
+                        {% for trip in trips %}
+
+                        <tr>
+
+                            <td>
+                                {% if trip.destination_record %}
+                                    {{ trip.destination_record.destination_name }}
+                                {% else %}
+                                    {{ trip.destination_record.destination_name|title }}
+                                {% endif %}
+                            </td>
+
+                            <td>{{ trip.travel_date }}</td>
+
+                            <td>₹{{ trip.budget }}</td>
+
+                            <td>{{ trip.trip_type }}</td>
+
+                            <td>
+                                {% if trip.accommodation %}
+                                    {{ trip.accommodation.accommodation_name }}
+                                {% else %}
+                                    No Preference
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% for activity in trip.selected_activities.all %}
+                                    {{ activity.activity_name }}{% if not forloop.last %}, {% endif %}
+                                {% empty %}
+                                    Not specified
+                                {% endfor %}
+                            </td>
+
+                            <td>
+
+                                <div class="trip-actions">
+
+                                    <a href="{% url 'update_trip' trip.id %}"
+                                       class="edit-link">
+                                        Edit
+                                    </a>
+
+                                    <a href="{% url 'delete_trip' trip.id %}"
+                                       class="delete-link">
+                                        Delete
+                                    </a>
+
+                                    <a href="{% url 'download_trip_pdf' trip.id %}"
+                                       class="download-link">
+                                        Download PDF
+                                    </a>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                        {% empty %}
+
+                        <tr>
+                            <td colspan="7">
+                                You have not planned any trips yet.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </table>
+
+                </div>
+
+                <a href="{% url 'trip_plan' %}" class="plan-trip-button">
+                    + Plan a New Trip
+                </a>
+
+            </section>
+
+        </div>
+
+        {% endif %}
+
+
+        <!-- WELCOME TO GONGO -->
+
+        <section class="home-intro">
+
+            <h2>Welcome to GoNGo</h2>
+
+            <p>
+                <i>GoNGo</i> is your travel planning and trip management
+                companion, designed to make every journey easier.
+
+                Explore exciting destinations, discover popular attractions,
+                find interesting activities and plan your trips according
+                to your preferences and budget.
+
+                Whether you are looking for a relaxing holiday, an adventure
+                or a cultural experience, GoNGo helps you get ready for
+                your next journey.
+            </p>
+
+        </section>
+
+
+        <!-- POPULAR DESTINATIONS -->
+
+        <section class="home-destinations">
+
+            <h2>Popular Destinations</h2>
+
+            <p class="section-description">
+                Discover some wonderful places to explore on your next trip.
+            </p>
+
+
+            <div class="destination-list">
+
+                <!-- MYSORE -->
+
+                <div class="destination-card">
+
+                    <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a4/Mysore_Palace_Morning.jpg/1280px-Mysore_Palace_Morning.jpg?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=thumbnail"
+                         alt="Mysore Palace showcasing its royal architecture">
+
+                    <div class="destination-card-content">
+
+                        <h3>Mysore - The City of Palaces</h3>
+
+                        <p>
+                            Mysore is famous for its royal heritage,
+                            magnificent palaces, cultural attractions
+                            and traditional food.
+                        </p>
+
+                        <ul>
+                            <li>Mysore Palace</li>
+                            <li>Chamundi Hills</li>
+                            <li>Brindavan Gardens</li>
+                        </ul>
+
+                    </div>
+
+                </div>
+
+
+                <!-- GOA -->
+
+                <div class="destination-card">
+
+                    <img src="https://scontent.ccdn.cloud/image/vivitravels-en/9a82c5fe-0572-4ee0-8889-449105baf539/maxw-960.jpg"
+                         alt="Beautiful beach scenery in Goa">
+
+                    <div class="destination-card-content">
+
+                        <h3>Goa - Beaches and Adventure</h3>
+
+                        <p>
+                            Goa is a popular destination known for its
+                            beautiful beaches, Portuguese architecture,
+                            delicious food and water activities.
+                        </p>
+
+                        <ul>
+                            <li>Baga Beach</li>
+                            <li>Aguada Fort</li>
+                            <li>Dudhsagar Falls</li>
+                        </ul>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="more-destinations">
+
+                <a href="{% url 'destinations' %}">
+                    Explore More Destinations →
+                </a>
+
+            </div>
+
+        </section>
+
+
+        <!-- WHY CHOOSE GONGO -->
+
+        <section class="features-section">
+
+            <h2>Why Choose GoNGo?</h2>
+
+            <p class="section-description">
+                Everything you need to organise your travel plans in one place.
+            </p>
+
+
+            <div class="features-grid">
+
+                <div class="feature-card">
+
+                    <h3>Explore Destinations</h3>
+
+                    <p>
+                        Discover different destinations and learn about
+                        their popular attractions and places to visit.
+                    </p>
+
+                </div>
+
+
+                <div class="feature-card">
+
+                    <h3>Plan Your Trips</h3>
+
+                    <p>
+                        Organise your journeys by selecting travel dates,
+                        destinations, budgets and trip preferences.
+                    </p>
+
+                </div>
+
+
+                <div class="feature-card">
+
+                    <h3>Choose Activities</h3>
+
+                    <p>
+                        Explore activities and accommodation options
+                        to make your journey more enjoyable.
+                    </p>
+
+                </div>
+
+
+                <div class="feature-card">
+
+                    <h3>Manage Your Trips</h3>
+
+                    <p>
+                        View, update and manage your planned trips
+                        conveniently through your GoNGo account.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- FOOTER -->
+
+    <footer>
+
+        <aside>
+            <h5>
+                Travel Tip: Always plan your accommodation and
+                transportation before starting your journey.
+            </h5>
+        </aside>
+
+        <p id="contact">
+            Contact Us:
+            <br>
+            Email: gongo@gmail.com
+            <br>
+            Mob: 7524639062
+        </p>
+
+    </footer>
+
+
+    <!-- SLIDESHOW JAVASCRIPT -->
+
+    <script>
+
+        var currentSlide = 0;
+        var slides = document.getElementsByClassName("slide");
+        var dots = document.getElementsByClassName("dot");
+        var slideTimer;
+
+
+        // Display the selected slide
+
+        function displaySlide(index) {
+
+            for (var i = 0; i < slides.length; i++) {
+                slides[i].classList.remove("active");
+                dots[i].classList.remove("active");
+            }
+
+            slides[index].classList.add("active");
+            dots[index].classList.add("active");
+
+            currentSlide = index;
+        }
+
+
+        // Move to the next or previous slide
+
+        function changeSlide(direction) {
+
+            var nextSlide = currentSlide + direction;
+
+            if (nextSlide >= slides.length) {
+                nextSlide = 0;
+            }
+
+            if (nextSlide < 0) {
+                nextSlide = slides.length - 1;
+            }
+
+            displaySlide(nextSlide);
+
+            restartTimer();
+
+        }
+
+
+        // Move to a slide using navigation dots
+
+        function showSlide(index) {
+
+            displaySlide(index);
+
+            restartTimer();
+
+        }
+
+
+        // Automatically change slides every 5 seconds
+
+        function startSlideshow() {
+
+            slideTimer = setInterval(function() {
+
+                var nextSlide = currentSlide + 1;
+
+                if (nextSlide >= slides.length) {
+                    nextSlide = 0;
+                }
+
+                displaySlide(nextSlide);
+
+            }, 5000);
+
+        }
+
+
+        // Restart automatic slideshow after manual navigation
+
+        function restartTimer() {
+
+            clearInterval(slideTimer);
+
+            startSlideshow();
+
+        }
+
+
+        // Start the slideshow
+
+        startSlideshow();
+
+    </script>
+
+</body>
+</html>
